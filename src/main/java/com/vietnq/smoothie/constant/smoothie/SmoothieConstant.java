@@ -31,6 +31,9 @@ public class SmoothieConstant {
         public static final String E0024 = "E0024"; // role disabled
         public static final String E0025 = "E0025"; // role url already exists
         public static final String E0026 = "E0026"; // role url not found
+        public static final String E0027 = "E0027"; // role menu already exists
+        public static final String E0028 = "E0028"; // menu not found
+        public static final String E0029 = "E0029"; // menu not found
 
         private ErrorCode() {
         }

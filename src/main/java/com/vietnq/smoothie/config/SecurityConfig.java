@@ -33,6 +33,7 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/refresh",
                                 "/api/auth/login",
+                                "/api/role/**",
                                 "/api/auth/verify",
                                 "/api/auth/resetPassword",
                                 "/api/auth/forgotPassword",
