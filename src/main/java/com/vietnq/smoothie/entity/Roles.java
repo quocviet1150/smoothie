@@ -25,4 +25,10 @@ public class Roles implements Serializable {
 
     @Column(name = "roleName", length = 50, unique = true, nullable = false)
     private String roleName;
+
+    @Column(name = "description", length = 50, unique = true, nullable = false)
+    private String description;
+
+    @Column(name = "isActive", nullable = false)
+    private boolean active = true;
 }

@@ -26,6 +26,11 @@ public class SmoothieConstant {
         public static final String E0019 = "E0019"; // nếu mật khẩu cũ không khớp với mật khẩu hiện tại
         public static final String E0020 = "E0020"; // lỗi khi gửi email
         public static final String E0021 = "E0021"; // mã otp đã vượt quá thời gian quy định
+        public static final String E0022 = "E0022"; // role already exists
+        public static final String E0023 = "E0023"; // role is in use
+        public static final String E0024 = "E0024"; // role disabled
+        public static final String E0025 = "E0025"; // role url already exists
+        public static final String E0026 = "E0026"; // role url not found
 
         private ErrorCode() {
         }

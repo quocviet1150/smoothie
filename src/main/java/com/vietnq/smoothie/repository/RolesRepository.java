@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface RolesRepository extends JpaRepository<Roles, Long> {
     Optional<Roles> findByRoleName(String roleName);
+    boolean existsByRoleName(String roleName);
 }
