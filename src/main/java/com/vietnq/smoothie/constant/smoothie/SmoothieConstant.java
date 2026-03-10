@@ -2,7 +2,7 @@ package com.vietnq.smoothie.constant.smoothie;
 
 public class SmoothieConstant {
 
-    public static final String ROLE_USER = "ROLE_USER"; // lỗi hệ thống
+    public static final String ROLE_USER = "ROLE_USER";
     // Error code
     public static final class ErrorCode {
         public static final String E0001 = "E0001"; // lỗi hệ thống
@@ -25,6 +25,7 @@ public class SmoothieConstant {
         public static final String E0018 = "E0018"; // The old password must not be the same.
         public static final String E0019 = "E0019"; // nếu mật khẩu cũ không khớp với mật khẩu hiện tại
         public static final String E0020 = "E0020"; // lỗi khi gửi email
+        public static final String E0021 = "E0021"; // mã otp đã vượt quá thời gian quy định
 
         private ErrorCode() {
         }

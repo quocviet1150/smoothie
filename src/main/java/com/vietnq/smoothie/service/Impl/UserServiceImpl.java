@@ -6,10 +6,7 @@ import com.vietnq.smoothie.constant.smoothie.SmoothieConstant;
 import com.vietnq.smoothie.dto.reponse.LoginResponse;
 import com.vietnq.smoothie.dto.reponse.RegisterResponse;
 import com.vietnq.smoothie.dto.reponse.VerifyAccountResponse;
-import com.vietnq.smoothie.dto.request.LoginRequest;
-import com.vietnq.smoothie.dto.request.RegisterRequest;
-import com.vietnq.smoothie.dto.request.ResetPasswordRequest;
-import com.vietnq.smoothie.dto.request.VerifyAccountRequest;
+import com.vietnq.smoothie.dto.request.*;
 import com.vietnq.smoothie.entity.Roles;
 import com.vietnq.smoothie.entity.Users;
 import com.vietnq.smoothie.entity.VerificationToken;
@@ -26,6 +23,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -160,11 +158,21 @@ public class UserServiceImpl implements UserService {
         if (verificationToken.getExpiryDate().before(new Date())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0013);
         }
+
+        long createdTime = verificationToken.getExpiryDate().getTime() - (24 * 60 * 60 * 1000);
+        long diff = System.currentTimeMillis() - createdTime;
+
+        if (diff > 60 * 1000) {
+            verificationTokenRepository.delete(verificationToken);
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0020);
+        }
+
         Users user = verificationToken.getUser();
         if (user.isActive()) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0014);
         }
         user.setActive(true);
+        user.setLocked(false);
         user.setUpdatedDate(new Date());
         usersRepository.save(user);
         verificationTokenRepository.delete(verificationToken);
@@ -195,14 +203,54 @@ public class UserServiceImpl implements UserService {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0019);
         }
 
-        if (request.getNewPassword().equals(user.getPassword())){
+        if (request.getNewPassword().equals(user.getPassword())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0018);
         }
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setActive(false);
         user.setLocked(true);
         user.setUpdatedDate(new Date());
-        mailService.sendVerifyEmail(user.getEmail(), generateVerifyCode());
+        String newVerifyCode = generateVerifyCode();
+        mailService.sendVerifyEmail(user.getEmail(), newVerifyCode);
+        verificationTokenRepository.findByUser_UserId(user.getUserId())
+                .ifPresent(verificationTokenRepository::delete);
+        VerificationToken verificationToken = new VerificationToken();
+        verificationToken.setToken(newVerifyCode);
+        verificationToken.setUser(user);
+        verificationToken.setExpiryDate(new Date(System.currentTimeMillis() + 24 * 60 * 60 * 1000));
+        verificationTokenRepository.save(verificationToken);
         usersRepository.save(user);
+    }
+
+    public void forgotPassword(ForgotPasswordRequest forgotPasswordRequest) throws SmoothieException {
+
+        if (forgotPasswordRequest == null || isBlank(forgotPasswordRequest.getEmail())) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
+        }
+        Users user = usersRepository.findByEmail(forgotPasswordRequest.getEmail().trim())
+                .orElseThrow(() ->
+                        new SmoothieException(SmoothieConstant.ErrorCode.E0017)
+                );
+        String newPassword = generateRandomPassword();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setActive(false);
+        user.setLocked(false);
+        usersRepository.save(user);
+        mailService.sendForgotPasswordEmail(
+                user.getEmail(),
+                user.getUsername(),
+                newPassword
+        );
+    }
+
+    private String generateRandomPassword() {
+        final String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%";
+        SecureRandom random = new SecureRandom();
+        StringBuilder password = new StringBuilder();
+        for (int i = 0; i < 10; i++) {
+            password.append(chars.charAt(random.nextInt(chars.length())));
+        }
+        return password.toString();
     }
 
     private boolean isBlank(String value) {
@@ -210,12 +258,8 @@ public class UserServiceImpl implements UserService {
     }
 
     private String generateVerifyCode() {
-        String chars = "0123456789";
-        StringBuilder code = new StringBuilder();
-        for (int i = 0; i < 6; i++) {
-            int index = (int) (Math.random() * chars.length());
-            code.append(chars.charAt(index));
-        }
-        return code.toString();
+        SecureRandom random = new SecureRandom();
+        int code = 100000 + random.nextInt(900000);
+        return String.valueOf(code);
     }
 }

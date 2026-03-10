@@ -5,10 +5,7 @@ import com.vietnq.smoothie.dto.reponse.LoginResponse;
 import com.vietnq.smoothie.dto.reponse.RegisterResponse;
 import com.vietnq.smoothie.dto.reponse.Response;
 import com.vietnq.smoothie.dto.reponse.VerifyAccountResponse;
-import com.vietnq.smoothie.dto.request.LoginRequest;
-import com.vietnq.smoothie.dto.request.RegisterRequest;
-import com.vietnq.smoothie.dto.request.ResetPasswordRequest;
-import com.vietnq.smoothie.dto.request.VerifyAccountRequest;
+import com.vietnq.smoothie.dto.request.*;
 import com.vietnq.smoothie.exception.SmoothieException;
 import com.vietnq.smoothie.service.UserService;
 import org.slf4j.Logger;
@@ -80,6 +77,20 @@ public class UserController extends BaseRestController {
             return error(e.getErrorCode());
         } catch (Exception e) {
             logger.error("Reset password failed: {}", e.getMessage());
+            return error(SmoothieConstant.ErrorCode.E0001);
+        }
+    }
+
+    @PostMapping("/forgotPassword")
+    public Response forgotPassword(@RequestBody ForgotPasswordRequest request) {
+        try {
+            userService.forgotPassword(request);
+            return success("forgotPassword", null);
+        } catch (SmoothieException e) {
+            logger.error("Forgot password failed: {}", e.getMessage());
+            return error(e.getErrorCode());
+        } catch (Exception e) {
+            logger.error("Forgot password failed: {}", e.getMessage());
             return error(SmoothieConstant.ErrorCode.E0001);
         }
     }

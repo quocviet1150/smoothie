@@ -35,6 +35,7 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/verify",
                                 "/api/auth/resetPassword",
+                                "/api/auth/forgotPassword",
                                 "/api/swagger-ui/**",
                                 "/api/v3/api-docs/**",
                                 "/api/favicon.ico",

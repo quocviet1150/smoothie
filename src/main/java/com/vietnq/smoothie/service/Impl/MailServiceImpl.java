@@ -20,7 +20,8 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class MailServiceImpl implements MailService {
 
-    private static final String VERIFY_EMAIL_TEMPLATE = "templates/email/verifyEmail.html";
+    private static final String VERIFY_EMAIL_TEMPLATE = "templates/email/resetPassword.html";
+    private static final String FORGOT_PASSWORD_TEMPLATE = "templates/email/forgotPassword.html";
     private static final Logger logger = LoggerFactory.getLogger(MailServiceImpl.class);
 
     private final JavaMailSender mailSender;
@@ -33,12 +34,32 @@ public class MailServiceImpl implements MailService {
 
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, StandardCharsets.UTF_8.name());
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
             String html = loadTemplate(verifyCode);
             helper.setFrom(fromEmail);
             helper.setTo(to);
             helper.setSubject("Ma xac thuc tai khoan");
             helper.setText(html, true);
+            mailSender.send(mimeMessage);
+        } catch (Exception e) {
+            logger.error("Failed to send verification email to {}: {}", to, e.getMessage(), e);
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0020);
+        }
+    }
+
+    @Override
+    public void sendForgotPasswordEmail(String to, String username, String newPassword) throws SmoothieException {
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            String html = loadForgotPasswordTemplate(username, newPassword);
+
+            helper.setFrom(fromEmail);
+            helper.setTo(to);
+            helper.setSubject("Khoi phuc mat khau");
+            helper.setText(html, true);
+
             mailSender.send(mimeMessage);
         } catch (Exception e) {
             logger.error("Failed to send verification email to {}: {}", to, e.getMessage(), e);
@@ -52,5 +73,14 @@ public class MailServiceImpl implements MailService {
         String html =
                 new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         return html.replace("{{code}}", code);
+    }
+
+    private String loadForgotPasswordTemplate(String username, String newPassword) throws Exception {
+        Resource resource = new ClassPathResource(FORGOT_PASSWORD_TEMPLATE);
+        String html = new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+
+        return html
+                .replace("{{username}}", username)
+                .replace("{{newPassword}}", newPassword);
     }
 }

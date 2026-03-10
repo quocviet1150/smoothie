@@ -24,8 +24,9 @@ public abstract class BaseRestController {
 
         response.setResult(true);
         outputInfo.put(key, data);
-
-        response.setOutputInfo(outputInfo);
+        if (data != null) {
+            response.setOutputInfo(outputInfo);
+        }
         response.setMessages(messages);
 
         return response;
