@@ -1,0 +1,46 @@
+package com.vietnq.smoothie.constant.smoothie;
+
+public class SmoothieConstant {
+
+    public static final String ROLE_USER = "ROLE_USER"; // lỗi hệ thống
+    // Error code
+    public static final class ErrorCode {
+        public static final String E0001 = "E0001"; // lỗi hệ thống
+        public static final String E0002 = "E0002"; // sai username/email hoặc password
+        public static final String E0003 = "E0003"; // tài khoản bị khóa
+        public static final String E0004 = "E0004"; // tài khoản bị disable
+        public static final String E0005 = "E0005"; // tài khoản hết hạn
+        public static final String E0006 = "E0006"; // mật khẩu hết hạn
+        public static final String E0007 = "E0007"; // request không hợp lệ
+        public static final String E0008 = "E0008"; // email already exists
+        public static final String E0009 = "E0009"; // username already exists
+        public static final String E0010 = "E0010"; // phone number already exists
+        public static final String E0011 = "E0011"; // role not found
+        public static final String E0012 = "E0012"; // verify token invalid
+        public static final String E0013 = "E0013"; // verify token expired
+        public static final String E0014 = "E0014"; // account already verified
+        public static final String E0015 = "E0015"; // invalid request
+        public static final String E0016 = "E0016"; // confirm password not match
+        public static final String E0017 = "E0017"; // user not found
+        public static final String E0018 = "E0018"; // The old password must not be the same.
+        public static final String E0019 = "E0019"; // nếu mật khẩu cũ không khớp với mật khẩu hiện tại
+        public static final String E0020 = "E0020"; // lỗi khi gửi email
+
+        private ErrorCode() {
+        }
+    }
+
+    // Warning code
+    public static final class WarningCode {
+        public static final String W0001 = "W0001";
+        private WarningCode() {
+        }
+    }
+
+    // Info code
+    public static final class InfoCode {
+        public static final String I0001 = "I0001";
+        private InfoCode() {
+        }
+    }
+}
