@@ -20,11 +20,12 @@ public class JwtUtil {
 
     private final long expirationMs = 60 * 60 * 1000;
 
-    public String generateAccessToken(String username, String role) {
+    public String generateAccessToken(String username, String role, Long userId) {
 
         return Jwts.builder()
                 .setSubject(username)
-                .claim("roles", role)
+                .claim("role", role)
+                .claim("userId", userId)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(

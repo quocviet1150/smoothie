@@ -11,6 +11,7 @@ public class SmoothieException extends Exception {
 
     public SmoothieException(String errorCode) {
         super(errorCode);
+        this.errorCode = errorCode;
     }
 
     public SmoothieException() {

@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class DisableRoleUrlRequest {
-    private Long roleUrlId;
+public class DisableMenuFunctionRequest {
+    private Long functionId;
     private Boolean active;
 }

@@ -34,6 +34,12 @@ public class SmoothieConstant {
         public static final String E0027 = "E0027"; // role menu already exists
         public static final String E0028 = "E0028"; // menu not found
         public static final String E0029 = "E0029"; // menu not found
+        public static final String E0031 = "E0031"; // menu function not found
+        public static final String E0032 = "E0032"; // menu function is in use
+        public static final String E0033 = "E0033"; // role menu function not found
+        public static final String E0034 = "E0034"; // role menu function is in use
+        public static final String E0035 = "E0035"; // role menu function already exists
+        public static final String E0067 = "E0067"; // bạn không có quyền thực hiện hành động này
 
         private ErrorCode() {
         }
@@ -50,6 +56,14 @@ public class SmoothieConstant {
     public static final class InfoCode {
         public static final String I0001 = "I0001";
         private InfoCode() {
+        }
+    }
+
+    public static final class RoleManagement {
+        public static final String ROLE_MANAGEMENT = "roleManagement";
+        public static final String MODE_CU = "createOrUpdate";
+        public static final String SAVE_ROLE = "saveRole";
+        private RoleManagement() {
         }
     }
 }

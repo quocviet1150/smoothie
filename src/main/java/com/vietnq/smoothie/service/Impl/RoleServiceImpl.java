@@ -1,24 +1,9 @@
 package com.vietnq.smoothie.service.Impl;
 
 import com.vietnq.smoothie.constant.smoothie.SmoothieConstant;
-import com.vietnq.smoothie.dto.reponse.MenuResponse;
-import com.vietnq.smoothie.dto.reponse.RoleMenuResponse;
-import com.vietnq.smoothie.dto.reponse.RoleResponse;
-import com.vietnq.smoothie.dto.reponse.RoleUrlResponse;
-import com.vietnq.smoothie.dto.reponse.UserRoleResponse;
-import com.vietnq.smoothie.dto.request.DisableMenuRequest;
-import com.vietnq.smoothie.dto.request.DisableRoleRequest;
-import com.vietnq.smoothie.dto.request.DisableRoleUrlRequest;
-import com.vietnq.smoothie.dto.request.SaveMenuRequest;
-import com.vietnq.smoothie.dto.request.SaveRoleMenuRequest;
-import com.vietnq.smoothie.dto.request.SaveRoleRequest;
-import com.vietnq.smoothie.dto.request.SaveRoleUrlRequest;
-import com.vietnq.smoothie.dto.request.SaveUserRoleRequest;
-import com.vietnq.smoothie.entity.Menus;
-import com.vietnq.smoothie.entity.RoleMenus;
-import com.vietnq.smoothie.entity.RoleUrls;
-import com.vietnq.smoothie.entity.Roles;
-import com.vietnq.smoothie.entity.Users;
+import com.vietnq.smoothie.dto.reponse.*;
+import com.vietnq.smoothie.dto.request.*;
+import com.vietnq.smoothie.entity.*;
 import com.vietnq.smoothie.exception.SmoothieException;
 import com.vietnq.smoothie.repository.*;
 import com.vietnq.smoothie.service.RoleService;
@@ -43,13 +28,16 @@ public class RoleServiceImpl implements RoleService {
     private UserRepository usersRepository;
 
     @Autowired
-    private RoleUrlsRepository roleUrlsRepository;
-
-    @Autowired
     private MenuRepository menuRepository;
 
     @Autowired
     private RoleMenusRepository roleMenusRepository;
+
+    @Autowired
+    private MenuFunctionsRepository menuFunctionsRepository;
+
+    @Autowired
+    private RoleMenuFunctionsRepository roleMenuFunctionsRepository;
 
     @Override
     public RoleResponse saveRole(SaveRoleRequest request) throws SmoothieException {
@@ -99,16 +87,8 @@ public class RoleServiceImpl implements RoleService {
         Roles role = rolesRepository.findById(roleId)
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
 
-        List<Users> users = usersRepository.findAll();
-        for (Users user : users) {
-            if (user.getRoles() != null && user.getRoles().stream().anyMatch(r -> r.getRoleId().equals(roleId))) {
-                throw new SmoothieException(SmoothieConstant.ErrorCode.E0023);
-            }
-        }
-
-        List<RoleUrls> roleUrls = roleUrlsRepository.findByRole_RoleId(roleId);
-        if (roleUrls != null && !roleUrls.isEmpty()) {
-            roleUrlsRepository.deleteAll(roleUrls);
+        if (usersRepository.existsByRoles_RoleId(roleId)) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0023);
         }
 
         List<RoleMenus> roleMenus = roleMenusRepository.findByRole_RoleId(roleId);
@@ -129,21 +109,11 @@ public class RoleServiceImpl implements RoleService {
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
 
         if (!request.getActive()) {
-            List<Users> users = usersRepository.findAll();
-            for (Users user : users) {
-                if (user.getRoles() != null && user.getRoles().stream().anyMatch(r -> r.getRoleId().equals(role.getRoleId()))) {
-                    throw new SmoothieException(SmoothieConstant.ErrorCode.E0023);
-                }
-            }
-            List<RoleUrls> roleUrls = roleUrlsRepository.findByRole_RoleId(role.getRoleId());
-            if (roleUrls != null && !roleUrls.isEmpty()) {
-                throw new SmoothieException(SmoothieConstant.ErrorCode.E0023);
-            }
-            List<RoleMenus> roleMenus = roleMenusRepository.findByRole_RoleId(role.getRoleId());
-            if (roleMenus != null && !roleMenus.isEmpty()) {
+            if (usersRepository.existsByRoles_RoleId(role.getRoleId())) {
                 throw new SmoothieException(SmoothieConstant.ErrorCode.E0023);
             }
         }
+
         role.setActive(request.getActive());
         Roles savedRole = rolesRepository.save(role);
 
@@ -179,97 +149,6 @@ public class RoleServiceImpl implements RoleService {
         response.setUsername(savedUser.getUsername());
         response.setRoleId(role.getRoleId());
         response.setRoleName(role.getRoleName());
-        return response;
-    }
-
-    @Override
-    public RoleUrlResponse saveRoleUrl(SaveRoleUrlRequest request) throws SmoothieException {
-        if (request == null || isBlank(request.getUrlPattern()) || isBlank(request.getHttpMethod())) {
-            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
-        }
-
-        String urlPattern = request.getUrlPattern().trim();
-        String httpMethod = request.getHttpMethod().trim().toUpperCase();
-
-        RoleUrls roleUrl;
-        boolean isCreate = request.getRoleUrlId() == null;
-
-        if (isCreate) {
-            if (request.getRoleId() == null) {
-                throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
-            }
-
-            Roles role = rolesRepository.findById(request.getRoleId())
-                    .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
-
-            boolean exists = roleUrlsRepository.existsByRole_RoleIdAndUrlPatternAndHttpMethod(
-                    role.getRoleId(), urlPattern, httpMethod
-            );
-            if (exists) {
-                throw new SmoothieException(SmoothieConstant.ErrorCode.E0025);
-            }
-
-            roleUrl = new RoleUrls();
-            roleUrl.setRole(role);
-            roleUrl.setActive(true);
-        } else {
-            roleUrl = roleUrlsRepository.findById(request.getRoleUrlId())
-                    .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0026));
-
-            Optional<RoleUrls> existingRoleUrl = roleUrlsRepository.findByRole_RoleIdAndUrlPatternAndHttpMethod(
-                    roleUrl.getRole().getRoleId(), urlPattern, httpMethod
-            );
-
-            if (existingRoleUrl.isPresent() &&
-                    !existingRoleUrl.get().getRoleUrlId().equals(roleUrl.getRoleUrlId())) {
-                throw new SmoothieException(SmoothieConstant.ErrorCode.E0025);
-            }
-        }
-
-        roleUrl.setUrlPattern(urlPattern);
-        roleUrl.setHttpMethod(httpMethod);
-        RoleUrls savedRoleUrl = roleUrlsRepository.save(roleUrl);
-        RoleUrlResponse response = new RoleUrlResponse();
-        response.setRoleUrlId(savedRoleUrl.getRoleUrlId());
-        response.setRoleId(savedRoleUrl.getRole().getRoleId());
-        response.setRoleName(savedRoleUrl.getRole().getRoleName());
-        response.setUrlPattern(savedRoleUrl.getUrlPattern());
-        response.setHttpMethod(savedRoleUrl.getHttpMethod());
-        response.setActive(savedRoleUrl.isActive());
-        return response;
-    }
-
-    @Override
-    public void deleteRoleUrl(Long roleUrlId) throws SmoothieException {
-        if (roleUrlId == null) {
-            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
-        }
-
-        RoleUrls roleUrl = roleUrlsRepository.findById(roleUrlId)
-                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0026));
-
-        roleUrlsRepository.delete(roleUrl);
-    }
-
-    @Override
-    public RoleUrlResponse disableRoleUrl(DisableRoleUrlRequest request) throws SmoothieException {
-        if (request == null || request.getRoleUrlId() == null || request.getActive() == null) {
-            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
-        }
-
-        RoleUrls roleUrl = roleUrlsRepository.findById(request.getRoleUrlId())
-                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0026));
-
-        roleUrl.setActive(request.getActive());
-        RoleUrls savedRoleUrl = roleUrlsRepository.save(roleUrl);
-
-        RoleUrlResponse response = new RoleUrlResponse();
-        response.setRoleUrlId(savedRoleUrl.getRoleUrlId());
-        response.setRoleId(savedRoleUrl.getRole().getRoleId());
-        response.setRoleName(savedRoleUrl.getRole().getRoleName());
-        response.setUrlPattern(savedRoleUrl.getUrlPattern());
-        response.setHttpMethod(savedRoleUrl.getHttpMethod());
-        response.setActive(savedRoleUrl.isActive());
         return response;
     }
 
@@ -321,6 +200,11 @@ public class RoleServiceImpl implements RoleService {
 
         Menus menu = menuRepository.findById(menuId)
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0029));
+
+        List<MenuFunctions> functions = menuFunctionsRepository.findByMenu_MenuId(menuId);
+        if (functions != null && !functions.isEmpty()) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0035);
+        }
 
         List<RoleMenus> roleMenus = roleMenusRepository.findByMenu_MenuId(menuId);
         if (roleMenus != null && !roleMenus.isEmpty()) {
@@ -404,6 +288,16 @@ public class RoleServiceImpl implements RoleService {
         RoleMenus roleMenu = roleMenusRepository.findById(roleMenuId)
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0028));
 
+        Long roleId = roleMenu.getRole().getRoleId();
+        Long menuId = roleMenu.getMenu().getMenuId();
+
+        boolean used = roleMenuFunctionsRepository
+                .existsByRole_RoleIdAndFunction_Menu_MenuId(roleId, menuId);
+
+        if (used) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0034);
+        }
+
         roleMenusRepository.delete(roleMenu);
     }
 
@@ -433,6 +327,236 @@ public class RoleServiceImpl implements RoleService {
                 .sorted(Comparator.comparing(Menus::getSortOrder, Comparator.nullsLast(Integer::compareTo)))
                 .map(this::mapMenu)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public RoleMenuFunctionResponse saveRoleMenuFunction(SaveRoleMenuFunctionRequest request) throws SmoothieException {
+        if (request == null || request.getRoleId() == null || request.getFunctionId() == null) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
+        }
+
+        Roles role = rolesRepository.findById(request.getRoleId())
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
+
+        MenuFunctions function = menuFunctionsRepository.findById(request.getFunctionId())
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0024));
+
+        Long menuId = function.getMenu().getMenuId();
+
+        boolean hasRoleMenu = roleMenusRepository.existsByRole_RoleIdAndMenu_MenuId(role.getRoleId(), menuId);
+        if (!hasRoleMenu) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0025);
+        }
+
+        RoleMenuFunctions roleMenuFunction;
+        boolean isCreate = request.getRoleMenuFunctionId() == null;
+
+        if (isCreate) {
+            boolean exists = roleMenuFunctionsRepository.existsByRole_RoleIdAndFunction_FunctionId(
+                    role.getRoleId(),
+                    function.getFunctionId()
+            );
+            if (exists) {
+                throw new SmoothieException(SmoothieConstant.ErrorCode.E0026);
+            }
+
+            roleMenuFunction = new RoleMenuFunctions();
+        } else {
+            roleMenuFunction = roleMenuFunctionsRepository.findById(request.getRoleMenuFunctionId())
+                    .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0027));
+
+            Optional<RoleMenuFunctions> existing = roleMenuFunctionsRepository
+                    .findByRole_RoleIdAndFunction_FunctionId(role.getRoleId(), function.getFunctionId());
+
+            if (existing.isPresent() &&
+                    !existing.get().getRoleMenuFunctionId().equals(roleMenuFunction.getRoleMenuFunctionId())) {
+                throw new SmoothieException(SmoothieConstant.ErrorCode.E0026);
+            }
+        }
+
+        roleMenuFunction.setRole(role);
+        roleMenuFunction.setFunction(function);
+
+        RoleMenuFunctions saved = roleMenuFunctionsRepository.save(roleMenuFunction);
+
+        RoleMenuFunctionResponse response = new RoleMenuFunctionResponse();
+        response.setRoleMenuFunctionId(saved.getRoleMenuFunctionId());
+        response.setRoleId(saved.getRole().getRoleId());
+        response.setRoleName(saved.getRole().getRoleName());
+        response.setMenuId(saved.getFunction().getMenu().getMenuId());
+        response.setMenuName(saved.getFunction().getMenu().getMenuName());
+        response.setFunctionId(saved.getFunction().getFunctionId());
+        response.setFunctionCode(saved.getFunction().getFunctionCode());
+        response.setFunctionName(saved.getFunction().getFunctionName());
+
+        return response;
+    }
+
+    @Override
+    public MenuFunctionResponse saveMenuFunction(SaveMenuFunctionRequest request) throws SmoothieException {
+        if (request == null
+                || request.getMenuId() == null
+                || isBlank(request.getFunctionCode())
+                || isBlank(request.getFunctionName())) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
+        }
+
+        Menus menu = menuRepository.findById(request.getMenuId())
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0021));
+
+        String functionCode = request.getFunctionCode().trim().toUpperCase();
+
+        MenuFunctions function;
+        boolean isCreate = request.getFunctionId() == null;
+
+        if (isCreate) {
+            boolean exists = menuFunctionsRepository.existsByMenu_MenuIdAndFunctionCode(menu.getMenuId(), functionCode);
+            if (exists) {
+                throw new SmoothieException(SmoothieConstant.ErrorCode.E0028);
+            }
+
+            function = new MenuFunctions();
+            function.setMenu(menu);
+            function.setActive(true);
+        } else {
+            function = menuFunctionsRepository.findById(request.getFunctionId())
+                    .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0024));
+
+            Optional<MenuFunctions> existing = menuFunctionsRepository.findByMenu_MenuIdAndFunctionCode(menu.getMenuId(), functionCode);
+            if (existing.isPresent() && !existing.get().getFunctionId().equals(function.getFunctionId())) {
+                throw new SmoothieException(SmoothieConstant.ErrorCode.E0028);
+            }
+
+            function.setMenu(menu);
+        }
+
+        function.setFunctionCode(functionCode);
+        function.setFunctionName(request.getFunctionName().trim());
+
+        MenuFunctions saved = menuFunctionsRepository.save(function);
+
+        MenuFunctionResponse response = new MenuFunctionResponse();
+        response.setFunctionId(saved.getFunctionId());
+        response.setMenuId(saved.getMenu().getMenuId());
+        response.setMenuName(saved.getMenu().getMenuName());
+        response.setFunctionCode(saved.getFunctionCode());
+        response.setFunctionName(saved.getFunctionName());
+        response.setActive(saved.isActive());
+
+        return response;
+    }
+
+    @Override
+    public void deleteMenuFunction(Long functionId) throws SmoothieException {
+        if (functionId == null) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
+        }
+
+        MenuFunctions function = menuFunctionsRepository.findById(functionId)
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0031));
+
+        List<RoleMenuFunctions> roleMenuFunctions = roleMenuFunctionsRepository.findByFunction_FunctionId(functionId);
+        if (roleMenuFunctions != null && !roleMenuFunctions.isEmpty()) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0032);
+        }
+
+        menuFunctionsRepository.delete(function);
+    }
+
+    @Override
+    public MenuFunctionResponse disableMenuFunction(DisableMenuFunctionRequest request) throws SmoothieException {
+        if (request == null || request.getFunctionId() == null || request.getActive() == null) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
+        }
+
+        MenuFunctions function = menuFunctionsRepository.findById(request.getFunctionId())
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0031));
+
+        if (!request.getActive()) {
+            List<RoleMenuFunctions> roleMenuFunctions = roleMenuFunctionsRepository.findByFunction_FunctionId(function.getFunctionId());
+            if (roleMenuFunctions != null && !roleMenuFunctions.isEmpty()) {
+                throw new SmoothieException(SmoothieConstant.ErrorCode.E0032);
+            }
+        }
+
+        function.setActive(request.getActive());
+        MenuFunctions saved = menuFunctionsRepository.save(function);
+
+        MenuFunctionResponse response = new MenuFunctionResponse();
+        response.setFunctionId(saved.getFunctionId());
+        response.setMenuId(saved.getMenu().getMenuId());
+        response.setMenuName(saved.getMenu().getMenuName());
+        response.setFunctionCode(saved.getFunctionCode());
+        response.setFunctionName(saved.getFunctionName());
+        response.setActive(saved.isActive());
+
+        return response;
+    }
+
+    @Override
+    public void deleteRoleMenuFunction(Long roleMenuFunctionId) throws SmoothieException {
+        if (roleMenuFunctionId == null) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
+        }
+
+        RoleMenuFunctions roleMenuFunction = roleMenuFunctionsRepository.findById(roleMenuFunctionId)
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0033));
+
+        roleMenuFunctionsRepository.delete(roleMenuFunction);
+    }
+
+    @Override
+    public void checkPermissionMenuFunctionByPath(Long userId, String menuCode, String functionCode) throws SmoothieException {
+        if (userId == null || isBlank(menuCode)) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
+        }
+        Menus menu = menuRepository.findByPath(menuCode.trim())
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0067));
+        checkPermissionMenuFunction(userId, menu.getMenuId(), functionCode);
+    }
+
+    private void checkPermissionMenuFunction(Long userId, Long menuId, String functionCode) throws SmoothieException {
+        if (userId == null || menuId == null) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
+        }
+        Users user = usersRepository.findById(userId)
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
+        if (user.getRoles() == null || user.getRoles().isEmpty()) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0067);
+        }
+        Menus menu = menuRepository.findById(menuId)
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0067));
+        if (!menu.isActive() || !menu.isVisible()) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0067);
+        }
+        Set<Long> activeRoleIds = user.getRoles().stream()
+                .filter(role -> role != null && role.isActive())
+                .map(Roles::getRoleId)
+                .collect(Collectors.toSet());
+        if (activeRoleIds.isEmpty()) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0067);
+        }
+        boolean hasMenuPermission =
+                roleMenusRepository.existsByRole_RoleIdInAndMenu_MenuId(activeRoleIds, menuId);
+        if (!hasMenuPermission) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0067);
+        }
+        if (isBlank(functionCode)) {
+            return;
+        }
+        MenuFunctions function = menuFunctionsRepository
+                .findByMenu_MenuIdAndFunctionCode(menuId, functionCode.trim().toUpperCase())
+                .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0067));
+        if (!function.isActive()) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0067);
+        }
+        boolean hasFunctionPermission =
+                roleMenuFunctionsRepository.existsByRole_RoleIdInAndFunction_FunctionId(
+                        activeRoleIds, function.getFunctionId()
+                );
+        if (!hasFunctionPermission) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0067);
+        }
     }
 
     private MenuResponse mapMenu(Menus menu) {

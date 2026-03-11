@@ -1,20 +1,8 @@
 package com.vietnq.smoothie.controller;
 
 import com.vietnq.smoothie.constant.smoothie.SmoothieConstant;
-import com.vietnq.smoothie.dto.reponse.MenuResponse;
-import com.vietnq.smoothie.dto.reponse.Response;
-import com.vietnq.smoothie.dto.reponse.RoleMenuResponse;
-import com.vietnq.smoothie.dto.reponse.RoleResponse;
-import com.vietnq.smoothie.dto.reponse.RoleUrlResponse;
-import com.vietnq.smoothie.dto.reponse.UserRoleResponse;
-import com.vietnq.smoothie.dto.request.DisableMenuRequest;
-import com.vietnq.smoothie.dto.request.DisableRoleRequest;
-import com.vietnq.smoothie.dto.request.DisableRoleUrlRequest;
-import com.vietnq.smoothie.dto.request.SaveMenuRequest;
-import com.vietnq.smoothie.dto.request.SaveRoleMenuRequest;
-import com.vietnq.smoothie.dto.request.SaveRoleRequest;
-import com.vietnq.smoothie.dto.request.SaveRoleUrlRequest;
-import com.vietnq.smoothie.dto.request.SaveUserRoleRequest;
+import com.vietnq.smoothie.dto.reponse.*;
+import com.vietnq.smoothie.dto.request.*;
 import com.vietnq.smoothie.exception.SmoothieException;
 import com.vietnq.smoothie.service.RoleService;
 import org.slf4j.Logger;
@@ -35,16 +23,11 @@ public class RoleController extends BaseRestController {
 
     @PostMapping("/save")
     public Response saveRole(@RequestBody SaveRoleRequest request) {
-        try {
-            RoleResponse roleResponse = roleService.saveRole(request);
-            return success("saveRole", roleResponse);
-        } catch (SmoothieException e) {
-            logger.error("Save role failed: {}", e.getMessage());
-            return error(e.getErrorCode());
-        } catch (Exception e) {
-            logger.error("Save role failed: {}", e.getMessage(), e);
-            return error(SmoothieConstant.ErrorCode.E0001);
-        }
+        return getRestResponse(
+                SmoothieConstant.RoleManagement.ROLE_MANAGEMENT,
+                SmoothieConstant.RoleManagement.MODE_CU,
+                () -> success(SmoothieConstant.RoleManagement.SAVE_ROLE, roleService.saveRole(request))
+        );
     }
 
     @PostMapping("/delete")
@@ -85,48 +68,6 @@ public class RoleController extends BaseRestController {
             return error(e.getErrorCode());
         } catch (Exception e) {
             logger.error("Save user role failed: {}", e.getMessage(), e);
-            return error(SmoothieConstant.ErrorCode.E0001);
-        }
-    }
-
-    @PostMapping("/url/save")
-    public Response saveRoleUrl(@RequestBody SaveRoleUrlRequest request) {
-        try {
-            RoleUrlResponse roleUrlResponse = roleService.saveRoleUrl(request);
-            return success("saveRoleUrl", roleUrlResponse);
-        } catch (SmoothieException e) {
-            logger.error("Save role url failed: {}", e.getMessage());
-            return error(e.getErrorCode());
-        } catch (Exception e) {
-            logger.error("Save role url failed: {}", e.getMessage(), e);
-            return error(SmoothieConstant.ErrorCode.E0001);
-        }
-    }
-
-    @PostMapping("/url/delete")
-    public Response deleteRoleUrl(@RequestParam Long roleUrlId) {
-        try {
-            roleService.deleteRoleUrl(roleUrlId);
-            return success("deleteRoleUrl", null);
-        } catch (SmoothieException e) {
-            logger.error("Delete role url failed: {}", e.getMessage());
-            return error(e.getErrorCode());
-        } catch (Exception e) {
-            logger.error("Delete role url failed: {}", e.getMessage(), e);
-            return error(SmoothieConstant.ErrorCode.E0001);
-        }
-    }
-
-    @PostMapping("/url/disable")
-    public Response disableRoleUrl(@RequestBody DisableRoleUrlRequest request) {
-        try {
-            RoleUrlResponse roleUrlResponse = roleService.disableRoleUrl(request);
-            return success("disableRoleUrl", roleUrlResponse);
-        } catch (SmoothieException e) {
-            logger.error("Disable role url failed: {}", e.getMessage());
-            return error(e.getErrorCode());
-        } catch (Exception e) {
-            logger.error("Disable role url failed: {}", e.getMessage(), e);
             return error(SmoothieConstant.ErrorCode.E0001);
         }
     }
@@ -211,6 +152,76 @@ public class RoleController extends BaseRestController {
             return error(e.getErrorCode());
         } catch (Exception e) {
             logger.error("Get menus by user failed: {}", e.getMessage(), e);
+            return error(SmoothieConstant.ErrorCode.E0001);
+        }
+    }
+
+    @PostMapping("/menu-function/save")
+    public Response saveMenuFunction(@RequestBody SaveMenuFunctionRequest request) {
+        try {
+            MenuFunctionResponse response = roleService.saveMenuFunction(request);
+            return success("saveMenuFunction", response);
+        } catch (SmoothieException e) {
+            logger.error("Save menu function failed: {}", e.getMessage());
+            return error(e.getErrorCode());
+        } catch (Exception e) {
+            logger.error("Save menu function failed: {}", e.getMessage(), e);
+            return error(SmoothieConstant.ErrorCode.E0001);
+        }
+    }
+
+    @PostMapping("/menu-function/delete")
+    public Response deleteMenuFunction(@RequestParam Long functionId) {
+        try {
+            roleService.deleteMenuFunction(functionId);
+            return success("deleteMenuFunction", null);
+        } catch (SmoothieException e) {
+            logger.error("Delete menu function failed: {}", e.getMessage());
+            return error(e.getErrorCode());
+        } catch (Exception e) {
+            logger.error("Delete menu function failed: {}", e.getMessage(), e);
+            return error(SmoothieConstant.ErrorCode.E0001);
+        }
+    }
+
+    @PostMapping("/menu-function/disable")
+    public Response disableMenuFunction(@RequestBody DisableMenuFunctionRequest request) {
+        try {
+            MenuFunctionResponse response = roleService.disableMenuFunction(request);
+            return success("disableMenuFunction", response);
+        } catch (SmoothieException e) {
+            logger.error("Disable menu function failed: {}", e.getMessage());
+            return error(e.getErrorCode());
+        } catch (Exception e) {
+            logger.error("Disable menu function failed: {}", e.getMessage(), e);
+            return error(SmoothieConstant.ErrorCode.E0001);
+        }
+    }
+
+    @PostMapping("/role-menu-function/save")
+    public Response saveRoleMenuFunction(@RequestBody SaveRoleMenuFunctionRequest request) {
+        try {
+            RoleMenuFunctionResponse response = roleService.saveRoleMenuFunction(request);
+            return success("saveRoleMenuFunction", response);
+        } catch (SmoothieException e) {
+            logger.error("Save role menu function failed: {}", e.getMessage());
+            return error(e.getErrorCode());
+        } catch (Exception e) {
+            logger.error("Save role menu function failed: {}", e.getMessage(), e);
+            return error(SmoothieConstant.ErrorCode.E0001);
+        }
+    }
+
+    @PostMapping("/role-menu-function/delete")
+    public Response deleteRoleMenuFunction(@RequestParam Long roleMenuFunctionId) {
+        try {
+            roleService.deleteRoleMenuFunction(roleMenuFunctionId);
+            return success("deleteRoleMenuFunction", null);
+        } catch (SmoothieException e) {
+            logger.error("Delete role menu function failed: {}", e.getMessage());
+            return error(e.getErrorCode());
+        } catch (Exception e) {
+            logger.error("Delete role menu function failed: {}", e.getMessage(), e);
             return error(SmoothieConstant.ErrorCode.E0001);
         }
     }

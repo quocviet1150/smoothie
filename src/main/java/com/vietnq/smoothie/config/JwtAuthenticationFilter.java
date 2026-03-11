@@ -40,6 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Claims claims = jwtUtil.parseToken(token);
                 String username = claims.getSubject();
                 String role = claims.get("role", String.class);
+                Long userId = claims.get("userId", Long.class);
 
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(username);
@@ -53,7 +54,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 null,
                                 authorities
                         );
-
+                authentication.setDetails(userId);
                 SecurityContextHolder.getContext()
                         .setAuthentication(authentication);
 

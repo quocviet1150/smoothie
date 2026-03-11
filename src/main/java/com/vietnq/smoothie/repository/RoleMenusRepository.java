@@ -18,4 +18,6 @@ public interface RoleMenusRepository extends JpaRepository<RoleMenus, Long> {
     Optional<RoleMenus> findByRole_RoleIdAndMenu_MenuId(Long roleId, Long menuId);
 
     boolean existsByRole_RoleIdAndMenu_MenuId(Long roleId, Long menuId);
+
+    boolean existsByRole_RoleIdInAndMenu_MenuId(Set<Long> roleIds, Long menuId);
 }

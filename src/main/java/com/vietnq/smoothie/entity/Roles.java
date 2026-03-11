@@ -26,7 +26,7 @@ public class Roles implements Serializable {
     @Column(name = "roleName", length = 50, unique = true, nullable = false)
     private String roleName;
 
-    @Column(name = "description", length = 50, unique = true, nullable = false)
+    @Column(name = "description", unique = true, nullable = false, columnDefinition = "NVARCHAR(100)")
     private String description;
 
     @Column(name = "isActive", nullable = false)

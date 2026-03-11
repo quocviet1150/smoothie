@@ -14,30 +14,25 @@ import java.io.Serializable;
 @AllArgsConstructor
 @Entity
 @Table(
-        name = "ROLEURLS",
+        name = "ROLEMENUFUNCTIONS",
         uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"roleId", "urlPattern", "httpMethod"})
+                @UniqueConstraint(columnNames = {"roleId", "functionId"})
         }
 )
-public class RoleUrls implements Serializable {
+public class RoleMenuFunctions implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "roleUrlId")
-    private Long roleUrlId;
+    @Column(name = "roleMenuFunctionId")
+    private Long roleMenuFunctionId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "roleId", nullable = false)
     private Roles role;
 
-    @Column(name = "urlPattern", length = 255, nullable = false)
-    private String urlPattern;
-
-    @Column(name = "httpMethod", length = 10, nullable = false)
-    private String httpMethod;
-
-    @Column(name = "isActive", nullable = false)
-    private boolean active = true;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "functionId", nullable = false)
+    private MenuFunctions function;
 }

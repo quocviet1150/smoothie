@@ -72,7 +72,8 @@ public class UserServiceImpl implements UserService {
             String accessToken =
                     jwtUtil.generateAccessToken(
                             userDetails.getUsername(),
-                            role
+                            role,
+                            userDetails.getId()
                     );
             return new LoginResponse(
                     accessToken,

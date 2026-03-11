@@ -23,7 +23,7 @@ public class VerificationToken implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long verificationTokenId;
 
-    @Column(name = "token", nullable = false, unique = true, length = 255)
+    @Column(name = "token", nullable = false, unique = true)
     private String token;
 
     @Column(name = "expiryDate", nullable = false)

@@ -23,10 +23,10 @@ public class Menus implements Serializable {
     @Column(name = "menuId")
     private Long menuId;
 
-    @Column(name = "menuName", length = 100, nullable = false)
+    @Column(name = "menuName", nullable = false, columnDefinition = "NVARCHAR(100)")
     private String menuName;
 
-    @Column(name = "path", length = 255, nullable = false)
+    @Column(name = "path", nullable = false)
     private String path;
 
     @Column(name = "icon", length = 100)
