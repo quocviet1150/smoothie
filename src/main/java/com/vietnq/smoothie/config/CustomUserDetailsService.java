@@ -26,14 +26,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String usernameOrEmail) {
 
         Users user = userRepo.findByUsernameOrEmail(usernameOrEmail);
-
         if (user == null) {
             throw new UsernameNotFoundException(
                     "User not found with username or email: " + usernameOrEmail
             );
         }
-
-
         CustomUserDetails cud = new CustomUserDetails();
         cud.setId(user.getUserId());
         cud.setUsername(user.getUsername());

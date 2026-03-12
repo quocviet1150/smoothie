@@ -25,6 +25,12 @@ public class Users implements Serializable {
     @Column(name = "userId")
     private Long userId;
 
+//    @Column(name = "firstName", nullable = false, columnDefinition = "NVARCHAR(50)")
+//    private String firstName;
+//
+//    @Column(name = "lastName", nullable = false, columnDefinition = "NVARCHAR(50)")
+//    private String lastName;
+
     @Column(name = "email", length = 100, unique = true)
     private String email;
 
@@ -33,6 +39,9 @@ public class Users implements Serializable {
 
     @Column(name = "password", nullable = false)
     private String password;
+
+//    @Column(name = "birthDate", columnDefinition = "NVARCHAR(50)")
+//    private String birthDate;
 
     @Column(name = "isActive", nullable = false)
     private boolean active;

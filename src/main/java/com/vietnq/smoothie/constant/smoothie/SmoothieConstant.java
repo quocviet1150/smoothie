@@ -59,6 +59,14 @@ public class SmoothieConstant {
         }
     }
 
+    public static final class UsersManagement {
+        public static final String USERS_MANAGEMENT = "usersManagement";
+        public static final String MODE_GET_ALL = "getAllUsers";
+        public static final String GET_ALL_USERS = "getAllUsers";
+        private UsersManagement() {
+        }
+    }
+
     public static final class RoleManagement {
         public static final String ROLE_MANAGEMENT = "roleManagement";
         public static final String MODE_CU = "createOrUpdate";

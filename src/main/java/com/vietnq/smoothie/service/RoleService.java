@@ -38,5 +38,5 @@ public interface RoleService {
 
     void deleteRoleMenuFunction(Long roleMenuFunctionId) throws SmoothieException;
 
-    void checkPermissionMenuFunctionByPath(Long userId, String menuCode, String functionCode) throws SmoothieException;
+    void checkPermissionMenuFunctionByMenuCode(Long userId, String menuCode, String functionCode) throws SmoothieException;
 }

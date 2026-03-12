@@ -11,4 +11,6 @@ public class RegisterRequest {
     private String password;
     private String confirmPassword;
     private String phoneNumber;
+    private String firstName;
+    private String lastName;
 }

@@ -1,20 +1,14 @@
 package com.vietnq.smoothie.controller;
 
 import com.vietnq.smoothie.constant.smoothie.SmoothieConstant;
-import com.vietnq.smoothie.dto.reponse.LoginResponse;
-import com.vietnq.smoothie.dto.reponse.RegisterResponse;
-import com.vietnq.smoothie.dto.reponse.Response;
-import com.vietnq.smoothie.dto.reponse.VerifyAccountResponse;
+import com.vietnq.smoothie.dto.reponse.*;
 import com.vietnq.smoothie.dto.request.*;
 import com.vietnq.smoothie.exception.SmoothieException;
 import com.vietnq.smoothie.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -93,5 +87,28 @@ public class UserController extends BaseRestController {
             logger.error("Forgot password failed: {}", e.getMessage());
             return error(SmoothieConstant.ErrorCode.E0001);
         }
+    }
+
+    @PostMapping("/getUserInfo")
+    public Response getUserInfo(@RequestBody UserInfoRequest request) {
+        try {
+            UserInfoResponse userInfoResponse = userService.getUserById(request);
+            return success("userInfo", userInfoResponse);
+        } catch (SmoothieException e) {
+            logger.error("Get user by id failed: {}", e.getMessage());
+            return error(e.getErrorCode());
+        } catch (Exception e) {
+            logger.error("Get user by id failed: {}", e.getMessage());
+            return error(SmoothieConstant.ErrorCode.E0001);
+        }
+    }
+
+    @GetMapping("/getAllUsers")
+    public Response getAllUsers() {
+        return getRestResponse(
+                SmoothieConstant.UsersManagement.USERS_MANAGEMENT,
+                SmoothieConstant.UsersManagement.MODE_GET_ALL,
+                () -> success(SmoothieConstant.UsersManagement.GET_ALL_USERS, userService.getAllUsers())
+        );
     }
 }

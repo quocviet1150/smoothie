@@ -15,10 +15,6 @@ public interface UserRepository extends JpaRepository<Users, Long> {
 
     Optional<Users> findByEmail(String email);
 
-    Optional<Users> findByUsername(String username);
-
-    Optional<Users> findByPhoneNumber(String phoneNumber);
-
     boolean existsByEmail(String email);
 
     boolean existsByUsername(String username);
@@ -26,4 +22,6 @@ public interface UserRepository extends JpaRepository<Users, Long> {
     boolean existsByPhoneNumber(String phoneNumber);
 
     boolean existsByRoles_RoleId(Long roleId);
+
+    Users findByUserId(Long userId);
 }

@@ -3,8 +3,10 @@ package com.vietnq.smoothie.service.Impl;
 import com.vietnq.smoothie.config.CustomUserDetails;
 import com.vietnq.smoothie.config.JwtUtil;
 import com.vietnq.smoothie.constant.smoothie.SmoothieConstant;
+import com.vietnq.smoothie.constant.util.SmoothieUtil;
 import com.vietnq.smoothie.dto.reponse.LoginResponse;
 import com.vietnq.smoothie.dto.reponse.RegisterResponse;
+import com.vietnq.smoothie.dto.reponse.UserInfoResponse;
 import com.vietnq.smoothie.dto.reponse.VerifyAccountResponse;
 import com.vietnq.smoothie.dto.request.*;
 import com.vietnq.smoothie.entity.Roles;
@@ -16,6 +18,7 @@ import com.vietnq.smoothie.repository.UserRepository;
 import com.vietnq.smoothie.repository.VerificationTokenRepository;
 import com.vietnq.smoothie.service.MailService;
 import com.vietnq.smoothie.service.UserService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
@@ -27,6 +30,7 @@ import java.security.SecureRandom;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -99,10 +103,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public RegisterResponse register(RegisterRequest request) throws SmoothieException {
         if (request == null
-                || isBlank(request.getEmail())
-                || isBlank(request.getUsername())
-                || isBlank(request.getPassword())
-                || isBlank(request.getConfirmPassword())) {
+                || SmoothieUtil.isBlank(request.getEmail())
+                || SmoothieUtil.isBlank(request.getUsername())
+                || SmoothieUtil.isBlank(request.getPassword())
+                || SmoothieUtil.isBlank(request.getConfirmPassword())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
         if (usersRepository.existsByEmail(request.getEmail())) {
@@ -111,7 +115,7 @@ public class UserServiceImpl implements UserService {
         if (usersRepository.existsByUsername(request.getUsername())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0009);
         }
-        if (!isBlank(request.getPhoneNumber())
+        if (!SmoothieUtil.isBlank(request.getPhoneNumber())
                 && usersRepository.existsByPhoneNumber(request.getPhoneNumber())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0010);
         }
@@ -123,6 +127,8 @@ public class UserServiceImpl implements UserService {
                         SmoothieConstant.ErrorCode.E0011
                 ));
         Users user = new Users();
+//        user.setFirstName(request.getFirstName());
+//        user.setLastName(request.getLastName());
         user.setEmail(request.getEmail().trim());
         user.setUsername(request.getUsername().trim());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -131,13 +137,13 @@ public class UserServiceImpl implements UserService {
         user.setFailedAttempt(0);
         user.setCreatedDate(new Date());
         user.setUpdatedDate(new Date());
-        user.setPhoneNumber(isBlank(request.getPhoneNumber()) ? null : request.getPhoneNumber().trim());
+        user.setPhoneNumber(SmoothieUtil.isBlank(request.getPhoneNumber()) ? null : request.getPhoneNumber().trim());
         user.setRoles(Collections.singleton(userRole));
         Users savedUser = usersRepository.save(user);
         verificationTokenRepository.findByUser_UserId(savedUser.getUserId())
                 .ifPresent(verificationTokenRepository::delete);
         VerificationToken verificationToken = new VerificationToken();
-        verificationToken.setToken(generateVerifyCode());
+        verificationToken.setToken(SmoothieUtil.generateVerifyCode());
         verificationToken.setUser(savedUser);
         verificationToken.setExpiryDate(new Date(System.currentTimeMillis() + 24 * 60 * 60 * 1000));
         verificationTokenRepository.save(verificationToken);
@@ -151,7 +157,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public VerifyAccountResponse verifyAccount(VerifyAccountRequest request) throws SmoothieException {
-        if (request == null || isBlank(request.getToken())) {
+        if (request == null || SmoothieUtil.isBlank(request.getToken())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
         VerificationToken verificationToken = verificationTokenRepository.findByToken(request.getToken())
@@ -187,10 +193,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public void resetPassword(ResetPasswordRequest request) throws SmoothieException {
         if (request == null
-                || isBlank(request.getEmail())
-                || isBlank(request.getOldPassword())
-                || isBlank(request.getNewPassword())
-                || isBlank(request.getConfirmPassword())) {
+                || SmoothieUtil.isBlank(request.getEmail())
+                || SmoothieUtil.isBlank(request.getOldPassword())
+                || SmoothieUtil.isBlank(request.getNewPassword())
+                || SmoothieUtil.isBlank(request.getConfirmPassword())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
@@ -211,7 +217,7 @@ public class UserServiceImpl implements UserService {
         user.setActive(false);
         user.setLocked(true);
         user.setUpdatedDate(new Date());
-        String newVerifyCode = generateVerifyCode();
+        String newVerifyCode = SmoothieUtil.generateVerifyCode();
         mailService.sendVerifyEmail(user.getEmail(), newVerifyCode);
         verificationTokenRepository.findByUser_UserId(user.getUserId())
                 .ifPresent(verificationTokenRepository::delete);
@@ -225,14 +231,14 @@ public class UserServiceImpl implements UserService {
 
     public void forgotPassword(ForgotPasswordRequest forgotPasswordRequest) throws SmoothieException {
 
-        if (forgotPasswordRequest == null || isBlank(forgotPasswordRequest.getEmail())) {
+        if (forgotPasswordRequest == null || SmoothieUtil.isBlank(forgotPasswordRequest.getEmail())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
         Users user = usersRepository.findByEmail(forgotPasswordRequest.getEmail().trim())
                 .orElseThrow(() ->
                         new SmoothieException(SmoothieConstant.ErrorCode.E0017)
                 );
-        String newPassword = generateRandomPassword();
+        String newPassword = SmoothieUtil.generateRandomPassword();
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setActive(false);
         user.setLocked(false);
@@ -244,23 +250,24 @@ public class UserServiceImpl implements UserService {
         );
     }
 
-    private String generateRandomPassword() {
-        final String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%";
-        SecureRandom random = new SecureRandom();
-        StringBuilder password = new StringBuilder();
-        for (int i = 0; i < 10; i++) {
-            password.append(chars.charAt(random.nextInt(chars.length())));
+    @Override
+    public UserInfoResponse getUserById(UserInfoRequest request) throws SmoothieException {
+        UserInfoResponse userInfoResponse = new UserInfoResponse();
+        try {
+            Users user = usersRepository.findByUserId(request.getUserId());
+            BeanUtils.copyProperties(user, userInfoResponse);
+            return userInfoResponse;
+        } catch (Exception e) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0001);
         }
-        return password.toString();
     }
 
-    private boolean isBlank(String value) {
-        return value == null || value.trim().isEmpty();
-    }
-
-    private String generateVerifyCode() {
-        SecureRandom random = new SecureRandom();
-        int code = 100000 + random.nextInt(900000);
-        return String.valueOf(code);
+    @Override
+    public List<Users> getAllUsers() throws SmoothieException {
+        try {
+            return usersRepository.findAll();
+        } catch (Exception e) {
+            throw new SmoothieException(SmoothieConstant.ErrorCode.E0001);
+        }
     }
 }

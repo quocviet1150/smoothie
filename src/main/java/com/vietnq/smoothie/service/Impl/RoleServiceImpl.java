@@ -1,6 +1,7 @@
 package com.vietnq.smoothie.service.Impl;
 
 import com.vietnq.smoothie.constant.smoothie.SmoothieConstant;
+import com.vietnq.smoothie.constant.util.SmoothieUtil;
 import com.vietnq.smoothie.dto.reponse.*;
 import com.vietnq.smoothie.dto.request.*;
 import com.vietnq.smoothie.entity.*;
@@ -41,14 +42,12 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public RoleResponse saveRole(SaveRoleRequest request) throws SmoothieException {
-        if (request == null || isBlank(request.getRoleName())) {
+        if (request == null || SmoothieUtil.isBlank(request.getRoleName())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
-
         String roleName = request.getRoleName().trim();
         Roles role;
         boolean isCreate = request.getRoleId() == null;
-
         if (isCreate) {
             if (rolesRepository.existsByRoleName(roleName)) {
                 throw new SmoothieException(SmoothieConstant.ErrorCode.E0022);
@@ -58,18 +57,14 @@ public class RoleServiceImpl implements RoleService {
         } else {
             role = rolesRepository.findById(request.getRoleId())
                     .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
-
             Optional<Roles> existingRole = rolesRepository.findByRoleName(roleName);
             if (existingRole.isPresent() && !existingRole.get().getRoleId().equals(role.getRoleId())) {
                 throw new SmoothieException(SmoothieConstant.ErrorCode.E0022);
             }
         }
-
         role.setRoleName(roleName);
         role.setDescription(request.getDescription());
-
         Roles savedRole = rolesRepository.save(role);
-
         RoleResponse response = new RoleResponse();
         response.setRoleId(savedRole.getRoleId());
         response.setRoleName(savedRole.getRoleName());
@@ -83,40 +78,31 @@ public class RoleServiceImpl implements RoleService {
         if (roleId == null) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
-
         Roles role = rolesRepository.findById(roleId)
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
-
         if (usersRepository.existsByRoles_RoleId(roleId)) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0023);
         }
-
         List<RoleMenus> roleMenus = roleMenusRepository.findByRole_RoleId(roleId);
         if (roleMenus != null && !roleMenus.isEmpty()) {
             roleMenusRepository.deleteAll(roleMenus);
         }
-
         rolesRepository.delete(role);
     }
-
     @Override
     public RoleResponse disableRole(DisableRoleRequest request) throws SmoothieException {
         if (request == null || request.getRoleId() == null || request.getActive() == null) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
-
         Roles role = rolesRepository.findById(request.getRoleId())
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
-
         if (!request.getActive()) {
             if (usersRepository.existsByRoles_RoleId(role.getRoleId())) {
                 throw new SmoothieException(SmoothieConstant.ErrorCode.E0023);
             }
         }
-
         role.setActive(request.getActive());
         Roles savedRole = rolesRepository.save(role);
-
         RoleResponse response = new RoleResponse();
         response.setRoleId(savedRole.getRoleId());
         response.setRoleName(savedRole.getRoleName());
@@ -130,20 +116,15 @@ public class RoleServiceImpl implements RoleService {
         if (request == null || request.getUserId() == null || request.getRoleId() == null) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
-
         Users user = usersRepository.findById(request.getUserId())
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
-
         Roles role = rolesRepository.findById(request.getRoleId())
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0012));
-
         if (!role.isActive()) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0024);
         }
-
         user.setRoles(Set.of(role));
         Users savedUser = usersRepository.save(user);
-
         UserRoleResponse response = new UserRoleResponse();
         response.setUserId(savedUser.getUserId());
         response.setUsername(savedUser.getUsername());
@@ -154,7 +135,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public MenuResponse saveMenu(SaveMenuRequest request) throws SmoothieException {
-        if (request == null || isBlank(request.getMenuName()) || isBlank(request.getPath())) {
+        if (request == null || SmoothieUtil.isBlank(request.getMenuName()) || SmoothieUtil.isBlank(request.getPath())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
 
@@ -171,6 +152,7 @@ public class RoleServiceImpl implements RoleService {
         }
 
         menu.setMenuName(request.getMenuName().trim());
+        menu.setMenuCode(request.getMenuCode());
         menu.setPath(request.getPath().trim());
         menu.setIcon(request.getIcon());
         menu.setSortOrder(request.getSortOrder());
@@ -396,8 +378,8 @@ public class RoleServiceImpl implements RoleService {
     public MenuFunctionResponse saveMenuFunction(SaveMenuFunctionRequest request) throws SmoothieException {
         if (request == null
                 || request.getMenuId() == null
-                || isBlank(request.getFunctionCode())
-                || isBlank(request.getFunctionName())) {
+                || SmoothieUtil.isBlank(request.getFunctionCode())
+                || SmoothieUtil.isBlank(request.getFunctionName())) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
 
@@ -506,11 +488,11 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public void checkPermissionMenuFunctionByPath(Long userId, String menuCode, String functionCode) throws SmoothieException {
-        if (userId == null || isBlank(menuCode)) {
+    public void checkPermissionMenuFunctionByMenuCode(Long userId, String menuCode, String functionCode) throws SmoothieException {
+        if (userId == null || SmoothieUtil.isBlank(menuCode)) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0015);
         }
-        Menus menu = menuRepository.findByPath(menuCode.trim())
+        Menus menu = menuRepository.findByMenuCode(menuCode.trim())
                 .orElseThrow(() -> new SmoothieException(SmoothieConstant.ErrorCode.E0067));
         checkPermissionMenuFunction(userId, menu.getMenuId(), functionCode);
     }
@@ -541,7 +523,7 @@ public class RoleServiceImpl implements RoleService {
         if (!hasMenuPermission) {
             throw new SmoothieException(SmoothieConstant.ErrorCode.E0067);
         }
-        if (isBlank(functionCode)) {
+        if (SmoothieUtil.isBlank(functionCode)) {
             return;
         }
         MenuFunctions function = menuFunctionsRepository
@@ -570,9 +552,5 @@ public class RoleServiceImpl implements RoleService {
         response.setActive(menu.isActive());
         response.setParentMenuId(menu.getParentMenu() != null ? menu.getParentMenu().getMenuId() : null);
         return response;
-    }
-
-    private boolean isBlank(String value) {
-        return value == null || value.trim().isEmpty();
     }
 }

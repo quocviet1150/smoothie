@@ -16,8 +16,6 @@ public class CustomUserDetails implements UserDetails {
     private boolean credentialsNonExpired = true;
     private boolean enabled = true;
 
-    // ====== GET / SET TỰ VIẾT ======
-
     public Long getId() {
         return id;
     }

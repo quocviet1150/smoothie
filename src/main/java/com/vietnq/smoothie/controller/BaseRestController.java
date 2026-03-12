@@ -62,7 +62,7 @@ public abstract class BaseRestController {
                                        String functionCode,
                                        RestProcessor processor) {
         try {
-            roleService.checkPermissionMenuFunctionByPath(getCurrentUserId(), menuCode, functionCode);
+            roleService.checkPermissionMenuFunctionByMenuCode(getCurrentUserId(), menuCode, functionCode);
             return processor.process();
         } catch (SmoothieException e) {
             logger.error("Business error: {}", e.getMessage());

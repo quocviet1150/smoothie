@@ -23,6 +23,9 @@ public class Menus implements Serializable {
     @Column(name = "menuId")
     private Long menuId;
 
+    @Column(name = "menuCode", length = 50)
+    private String menuCode;
+
     @Column(name = "menuName", nullable = false, columnDefinition = "NVARCHAR(100)")
     private String menuName;
 
